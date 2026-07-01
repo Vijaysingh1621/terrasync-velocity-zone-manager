@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "West Fairway", "zone_type": "Fairway", "mower_count": 2, "status": "Active" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [[77.5900, 12.9740], [77.5930, 12.9740], [77.5930, 12.9720], [77.5900, 12.9720], [77.5900, 12.9740]]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Driving Range", "zone_type": "Rough", "mower_count": 1, "status": "Active" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [[77.5905, 12.9715], [77.5950, 12.9715], [77.5950, 12.9690], [77.5905, 12.9690], [77.5905, 12.9715]]
+        ]
+      }
+    }
+  ]
+}
