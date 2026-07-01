@@ -12,6 +12,7 @@ import {
   zonesSummary,
 } from "../api";
 import ZoneMap, { type MapMode } from "../components/ZoneMap";
+import { mowersNeeded, polygonAcreage } from "../geo";
 import type {
   GeoJSONFeatureCollection,
   PolygonGeometry,
@@ -295,7 +296,8 @@ export default function ZoneManagerPage() {
                 </div>
                 {z.understaffed && (
                   <div className="text-xs text-red-600 mt-1">
-                    Understaffed (&lt;1 mower / 2 acres)
+                    Understaffed — needs {mowersNeeded(z.acreage)} mowers for{" "}
+                    {z.acreage.toFixed(1)} acres (has {z.mower_count}).
                   </div>
                 )}
                 <div className="flex gap-2 mt-2">
@@ -402,6 +404,30 @@ export default function ZoneManagerPage() {
                 className="mt-1 w-full border border-slate-300 rounded px-3 py-2"
               />
             </label>
+            {(() => {
+              const acreage = editingZone
+                ? editingZone.acreage
+                : polygonAcreage(pendingGeometry);
+              const need = mowersNeeded(acreage);
+              const short = form.mower_count > 0 && form.mower_count < need;
+              return (
+                <div
+                  className={`text-xs rounded px-3 py-2 ${
+                    short
+                      ? "bg-red-50 text-red-700 border border-red-200"
+                      : "bg-slate-50 text-slate-600 border"
+                  }`}
+                >
+                  This zone is <b>{acreage.toFixed(2)} acres</b> → needs{" "}
+                  <b>{need} mower{need === 1 ? "" : "s"}</b> (1 per 2 acres).{" "}
+                  {form.mower_count === 0
+                    ? ""
+                    : short
+                    ? `${form.mower_count} assigned — understaffed.`
+                    : `${form.mower_count} assigned — adequately staffed.`}
+                </div>
+              );
+            })()}
             <label className="block text-sm">
               <span className="text-slate-600">Status</span>
               <select
