@@ -175,9 +175,21 @@ export default function ZoneMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  // Re-render styles when selection changes.
+  // Re-render styles when selection changes, and pan/zoom to the selected zone.
   useEffect(() => {
-    sourceRef.current?.changed();
+    const source = sourceRef.current;
+    const map = mapRef.current;
+    source?.changed();
+    if (!source || !map || selectedZoneId == null) return;
+    const feature = source.getFeatureById(selectedZoneId);
+    const geom = feature?.getGeometry();
+    if (geom) {
+      map.getView().fit(geom.getExtent(), {
+        padding: [60, 60, 60, 60],
+        maxZoom: 19,
+        duration: 500,
+      });
+    }
   }, [selectedZoneId, zones]);
 
   return <div ref={mapDiv} className="w-full h-full" />;
