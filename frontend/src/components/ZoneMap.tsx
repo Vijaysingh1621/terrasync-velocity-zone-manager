@@ -19,6 +19,7 @@ interface Props {
   zones: Zone[];
   mode: MapMode;
   selectedZoneId: number | null;
+  flyTo: [number, number] | null; // [lon, lat] to animate the view to
   onDrawComplete: (geometry: PolygonGeometry) => void;
   onModify: (zoneId: number, geometry: PolygonGeometry) => void;
   onSelectZone: (zoneId: number | null) => void;
@@ -57,6 +58,7 @@ export default function ZoneMap({
   zones,
   mode,
   selectedZoneId,
+  flyTo,
   onDrawComplete,
   onModify,
   onSelectZone,
@@ -174,6 +176,17 @@ export default function ZoneMap({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
+
+  // Fly the map to a searched location (from the location search box).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !flyTo) return;
+    map.getView().animate({
+      center: fromLonLat(flyTo),
+      zoom: 15,
+      duration: 700,
+    });
+  }, [flyTo]);
 
   // Re-render styles when selection changes, and pan/zoom to the selected zone.
   useEffect(() => {

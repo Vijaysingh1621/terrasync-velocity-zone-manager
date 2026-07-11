@@ -62,6 +62,11 @@ export default function ZoneManagerPage() {
 
   const fileInput = useRef<HTMLInputElement>(null);
 
+  // The property name is treated as a place name: when a property has no zones
+  // yet, geocode its name and fly the map there so you can draw in the right
+  // spot. If zones already exist, zoom-to-extent (in ZoneMap) takes over.
+  const [flyTo, setFlyTo] = useState<[number, number] | null>(null);
+
   const refresh = useCallback(async () => {
     try {
       const [z, s] = await Promise.all([
@@ -81,6 +86,29 @@ export default function ZoneManagerPage() {
       .catch((err) => setError(apiError(err)));
     refresh();
   }, [propertyId, refresh]);
+
+  // Geocode the property name and fly there when there are no zones to fit yet.
+  useEffect(() => {
+    if (!property || zones.length > 0) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const url =
+          "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+          encodeURIComponent(property.name);
+        const res = await fetch(url, { headers: { Accept: "application/json" } });
+        const results = (await res.json()) as Array<{ lat: string; lon: string }>;
+        if (!cancelled && results.length) {
+          setFlyTo([parseFloat(results[0].lon), parseFloat(results[0].lat)]);
+        }
+      } catch {
+        /* geocoding is best-effort; fall back to the default map view */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [property, zones.length]);
 
   // --- Draw new zone: geometry captured, then collect metadata ---
   const onDrawComplete = (geometry: PolygonGeometry) => {
@@ -193,7 +221,7 @@ export default function ZoneManagerPage() {
             {property?.name ?? "Loading…"}
           </h1>
         </div>
-        <div className="flex flex-wrap gap-2 text-sm">
+        <div className="flex flex-wrap gap-2 text-sm items-center">
           <button
             onClick={() => setMode(mode === "draw" ? "view" : "draw")}
             className={`rounded px-3 py-1.5 font-medium ${
@@ -345,6 +373,7 @@ export default function ZoneManagerPage() {
             zones={zones}
             mode={mode}
             selectedZoneId={selectedZoneId}
+            flyTo={flyTo}
             onDrawComplete={onDrawComplete}
             onModify={onModify}
             onSelectZone={setSelectedZoneId}
