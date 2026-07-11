@@ -1,5 +1,7 @@
 from datetime import datetime
 
+from sqlalchemy.dialects.postgresql import JSONB
+
 from extensions import db
 from services.geometry import polygon_acreage
 
@@ -54,7 +56,7 @@ class Zone(db.Model):
     mower_count = db.Column(db.Integer, nullable=False, default=1)
     status = db.Column(db.String(20), nullable=False, default="Active")
     # GeoJSON Polygon geometry stored as JSONB (see README for justification)
-    geometry = db.Column(db.JSON, nullable=False)
+    geometry = db.Column(JSONB, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     @property
